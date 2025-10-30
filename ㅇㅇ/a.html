@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>스마트 식단 추천기</title>
+  <style>
+    body { font-family: 'Pretendard', sans-serif; background: #f9f9f9; margin: 0; padding: 20px; }
+    h1 { text-align: center; color: #333; }
+    section { background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    label { font-weight: bold; display: block; margin-top: 10px; }
+    input, select, button { padding: 8px; margin-top: 6px; border: 1px solid #ddd; border-radius: 8px; }
+    button { background: #4CAF50; color: white; cursor: pointer; }
+    button:hover { background: #43A047; }
+  </style>
+</head>
+<body>
+  <h1> 라이프밸런스</h1>
+
+  <section id="food-input">
+    <h2> 유통기한 관리</h2>
+    <label>식품명</label>
+    <input type="text" id="foodName" placeholder="예: 우유">
+    <label>유통기한</label>
+    <input type="date" id="expiryDate">
+    <button onclick="addFood()">등록</button>
+
+    <ul id="foodList"></ul>
+  </section>
+
+  <section id="meal-recommendation">
+    <h2>🍳 식단 추천</h2>
+    <button onclick="recommendMeal('아침')">아침 추천</button>
+    <button onclick="recommendMeal('점심')">점심 추천</button>
+    <button onclick="recommendMeal('저녁')">저녁 추천</button>
+    <p id="mealResult"></p>
+  </section>
+
+  <section id="calorie">
+    <h2>🔥 칼로리 맞춤 추천</h2>
+    <label>아침 섭취 칼로리</label>
+    <input type="number" id="breakfastCal" placeholder="kcal">
+    <label>점심 섭취 칼로리</label>
+    <input type="number" id="lunchCal" placeholder="kcal">
+    <button onclick="recommendDinner()">저녁 추천</button>
+    <p id="dinnerResult"></p>
+  </section>
+
+  <script>
+    const foods = [];
+    const recipes = {
+      "아침": ["샌드위치와 우유", "시리얼과 바나나", "삶은 달걀과 토스트"],
+      "점심": ["비빔밥", "닭가슴살 샐러드", "김치찌개와 밥"],
+      "저녁": ["연어 스테이크", "두부 덮밥", "야채볶음과 현미밥"]
+    };
+
+    function addFood() {
+      const name = document.getElementById("foodName").value;
+      const expiry = new Date(document.getElementById("expiryDate").value);
+      const today = new Date();
+      const diffDays = Math.ceil((expiry - today) / (1000*60*60*24));
+      foods.push({ name, expiry });
+
+      let msg = `${name}의 유통기한이 ${diffDays}일 남았습니다.`;
+      if (diffDays <= 7) alert(`⚠️ ${name}의 유통기한이 일주일 이내입니다!`);
+      document.getElementById("foodList").innerHTML += `<li>${msg}</li>`;
+    }
+
+    function recommendMeal(time) {
+      const meal = recipes[time][Math.floor(Math.random() * recipes[time].length)];
+      document.getElementById("mealResult").textContent = `${time} 추천 메뉴: ${meal}`;
+    }
+
+    function recommendDinner() {
+      const breakfast = Number(document.getElementById("breakfastCal").value);
+      const lunch = Number(document.getElementById("lunchCal").value);
+      const total = breakfast + lunch;
+      const goal = 2000;
+      const remain = goal - total;
+
+      let dinner;
+      if (remain > 800) dinner = "스테이크 정식 (700kcal)";
+      else if (remain > 400) dinner = "두부 샐러드 (400kcal)";
+      else dinner = "가벼운 과일 식사 (200kcal)";
+
+      document.getElementById("dinnerResult").textContent = `권장 저녁: ${dinner}`;
+    }
+  </script>
+</body>
+</html>
